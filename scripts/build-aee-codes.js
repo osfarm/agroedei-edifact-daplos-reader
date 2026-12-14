@@ -22,6 +22,7 @@ const CATEGORY_LABELS = {
   technical_characteristics: 'Caractéristique technique',
   units: 'Unité de mesure',
   crop_species: 'Espèce culturale',
+  sowing_period: 'Période de semis',
   crop_combined: 'Combinaison espèce + usage final',
   ferti: 'Composition fertilisant',
   other_codes: 'Autre code AEE',
