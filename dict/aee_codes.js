@@ -1350,4 +1350,87 @@ export function getCodes(category) {
   return AEE_CODES[category] || {};
 }
 
+/**
+ * French description of each code category
+ */
+export const AEE_CATEGORY_LABELS = {
+  "input_nature": "Type d'intrant",
+  "organic_input": "Apport organique",
+  "calco_magnesian": "Amendement calco-magnésien",
+  "effluent_qualifier": "Qualifiant de l'effluent",
+  "seed_qualifier": "Qualifiant de la semence",
+  "technical_characteristics": "Caractéristique technique",
+  "units": "Unité de mesure",
+  "crop_species": "Espèce culturale",
+  "crop_combined": "Combinaison espèce + usage final",
+  "ferti": "Composition fertilisant",
+  "other_codes": "Autre code AEE"
+};
+
+function lookupAll(code) {
+  const matches = [];
+  for (const [category, codes] of Object.entries(AEE_CODES)) {
+    if (Object.prototype.hasOwnProperty.call(codes, code)) {
+      matches.push({
+        category,
+        category_label: AEE_CATEGORY_LABELS[category] || category,
+        label: codes[code],
+      });
+    }
+  }
+  return matches;
+}
+
+/**
+ * Decode an AgroEDI (AEE) code and return everything known about it.
+ *
+ * - The code is trimmed and upper-cased before lookup.
+ * - A code can belong to several categories (e.g. 'ZQG' is both an input
+ *   nature and a seed qualifier): every match is returned in `matches`.
+ * - Composite codes made of 3-character AEE codes (e.g. a crop species
+ *   followed by final usage codes, such as 'ZCSZLD') are split and each
+ *   part is decoded in `components`.
+ *
+ * @param {string} code - The AEE code (e.g., 'ZIV', 'ZCSZLD')
+ * @returns {{
+ *   code: string,
+ *   found: boolean,
+ *   label: string|undefined,
+ *   matches: Array<{category: string, category_label: string, label: string}>,
+ *   components?: Array<{code: string, found: boolean, label: string|undefined, matches: Array<{category: string, category_label: string, label: string}>}>
+ * }}
+ */
+export function decodeAeeCode(code) {
+  const normalized = String(code ?? '').trim().toUpperCase();
+  const matches = normalized ? lookupAll(normalized) : [];
+  const result = {
+    code: normalized,
+    found: matches.length > 0,
+    label: matches[0]?.label,
+    matches,
+  };
+
+  // Composite code: try splitting into 3-character AEE codes
+  if (normalized.length > 3 && normalized.length % 3 === 0) {
+    const components = normalized.match(/.{3}/g).map((part) => {
+      const partMatches = lookupAll(part);
+      return {
+        code: part,
+        found: partMatches.length > 0,
+        label: partMatches[0]?.label,
+        matches: partMatches,
+      };
+    });
+    if (components.some((c) => c.found)) {
+      result.components = components;
+      if (!result.found && components.every((c) => c.found)) {
+        result.found = true;
+        result.label = components.map((c) => c.label).join(' - ');
+      }
+    }
+  }
+
+  return result;
+}
+
 export default AEE_CODES;

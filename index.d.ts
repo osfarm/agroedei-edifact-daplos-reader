@@ -145,3 +145,11 @@ export const AEE_CODES: {
     [code: string]: string;
   };
 };
+
+export {
+  AEE_CATEGORY_LABELS,
+  decodeAeeCode,
+  AeeCodeMatch,
+  DecodedAeeCodePart,
+  DecodedAeeCode,
+} from './dict/aee_codes';

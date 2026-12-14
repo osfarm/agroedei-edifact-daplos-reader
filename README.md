@@ -51,6 +51,36 @@ const jsonData = simplifyDapDocumentForExport(doc);
 console.log(jsonData);
 ```
 
+### Décoder un code AgroEDI
+
+`decodeAeeCode(code)` retourne toutes les informations connues sur un code AEE :
+toutes les catégories dans lesquelles il apparaît (un même code peut avoir plusieurs
+significations, ex. `ZQG`) et, pour un code composite (ex. espèce + usage final `ZCSZLD`),
+le décodage de chacune de ses parties de 3 caractères.
+
+```javascript
+import { decodeAeeCode } from '@osfarm/agroedei-edifact-daplos-reader';
+
+decodeAeeCode('ZQG');
+// {
+//   code: 'ZQG', found: true, label: 'Adjuvants',
+//   matches: [
+//     { category: 'input_nature', category_label: "Type d'intrant", label: 'Adjuvants' },
+//     { category: 'seed_qualifier', category_label: 'Qualifiant de la semence', label: 'Génération G2' }
+//   ]
+// }
+
+decodeAeeCode('ZCSZLD');
+// { code: 'ZCSZLD', found: true, label: 'Maïs grain', matches: [...],
+//   components: [ { code: 'ZCS', label: 'Maïs', ... }, { code: 'ZLD', label: 'Grain(es)', ... } ] }
+```
+
+En ligne de commande (affiche le JSON ; plusieurs codes possibles) :
+
+```bash
+node test/decodeCode.js ZCLZER
+```
+
 ### Utilisation avec TypeScript
 
 Le module inclut des définitions de types TypeScript pour une utilisation type-safe :
